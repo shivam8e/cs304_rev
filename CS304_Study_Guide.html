@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS304 — Formal Languages & Automata Theory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171f;
+    --surface2: #1c2030;
+    --border: #2a2f42;
+    --accent1: #7c6af7;
+    --accent2: #f7a26a;
+    --accent3: #6af7c4;
+    --accent4: #f76a8a;
+    --text: #e8eaf0;
+    --muted: #8892aa;
+    --code-bg: #0a0c10;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    overflow-x: auto;
+    height: 52px;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; white-space: nowrap;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  nav a:hover { color: var(--accent1); border-color: var(--accent1); }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 2rem 3rem;
+    max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--accent1); color: #fff;
+    font-size: 11px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 4px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: .8rem;
+  }
+  .hero h1 em { color: var(--accent1); font-style: italic; }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 600px; }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: .75rem;
+    margin-top: 2rem;
+  }
+  .toc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    text-decoration: none;
+    color: var(--text);
+    display: flex; align-items: center; gap: .6rem;
+    transition: border-color .2s, background .2s;
+    font-size: 13px; font-weight: 700;
+  }
+  .toc-item:hover { border-color: var(--accent1); background: var(--surface2); }
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent1); font-size: 12px; font-weight: 600;
+    min-width: 24px;
+  }
+
+  /* MAIN LAYOUT */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem; }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 4rem;
+    scroll-margin-top: 60px;
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--accent1);
+    color: #fff; font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem; color: #fff;
+  }
+  .date-badge {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    background: var(--surface2);
+    padding: 4px 10px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: .75rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .card-title::before {
+    content: '';
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 2px;
+    background: var(--accent1);
+  }
+  .card.orange .card-title::before { background: var(--accent2); }
+  .card.green .card-title::before { background: var(--accent3); }
+  .card.pink .card-title::before { background: var(--accent4); }
+  .card.orange { border-color: rgba(247,162,106,0.2); }
+  .card.green { border-color: rgba(106,247,196,0.2); }
+  .card.pink { border-color: rgba(247,106,138,0.2); }
+
+  /* DEFINITION BOX */
+  .def {
+    background: linear-gradient(135deg, rgba(124,106,247,0.08), rgba(124,106,247,0.03));
+    border-left: 3px solid var(--accent1);
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin: .75rem 0;
+  }
+  .def-label {
+    font-size: 10px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent1);
+    margin-bottom: .4rem;
+  }
+
+  /* THEOREM / PROOF */
+  .theorem {
+    background: linear-gradient(135deg, rgba(106,247,196,0.06), rgba(106,247,196,0.02));
+    border-left: 3px solid var(--accent3);
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin: .75rem 0;
+  }
+  .theorem .def-label { color: var(--accent3); }
+
+  .proof {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: .75rem 0;
+  }
+  .proof-label {
+    font-size: 10px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent2);
+    margin-bottom: .6rem;
+  }
+
+  /* ALGORITHM STEPS */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    margin: .5rem 0;
+  }
+  .steps li {
+    counter-increment: step;
+    display: flex; gap: .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    background: var(--accent1);
+    color: #fff;
+    width: 20px; height: 20px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 3px;
+  }
+
+  /* CODE / MATH */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--code-bg);
+    color: var(--accent3);
+    padding: 2px 6px; border-radius: 4px;
+    font-size: .88em;
+  }
+  .math {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .75rem 1rem;
+    margin: .75rem 0;
+    color: var(--accent2);
+    font-size: .9em;
+    overflow-x: auto;
+  }
+
+  /* GRID */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* HIGHLIGHT TABLE */
+  table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: 13px; }
+  th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 10px; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .6rem 1rem; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* EXAM TIP */
+  .tip {
+    background: rgba(247,162,106,0.07);
+    border: 1px solid rgba(247,162,106,0.25);
+    border-radius: 8px;
+    padding: .9rem 1.2rem;
+    margin: .75rem 0;
+    font-size: 13.5px;
+  }
+  .tip-label {
+    font-size: 10px; font-weight: 800; letter-spacing: .12em;
+    color: var(--accent2); text-transform: uppercase;
+    margin-bottom: .3rem;
+  }
+
+  /* WARN */
+  .warn {
+    background: rgba(247,106,138,0.07);
+    border: 1px solid rgba(247,106,138,0.25);
+    border-radius: 8px;
+    padding: .9rem 1.2rem;
+    margin: .75rem 0;
+    font-size: 13.5px;
+  }
+  .warn-label {
+    font-size: 10px; font-weight: 800; letter-spacing: .12em;
+    color: var(--accent4); text-transform: uppercase;
+    margin-bottom: .3rem;
+  }
+
+  /* TEMPLATE BOX */
+  .template {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: .75rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82em;
+    line-height: 1.8;
+    color: #c8d0e0;
+  }
+  .template .blank { color: var(--accent2); }
+  .template .comment { color: var(--muted); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  p { margin-bottom: .7rem; }
+  ul { padding-left: 1.4rem; }
+  ul li { margin-bottom: .4rem; }
+
+  strong { color: #fff; font-weight: 700; }
+  em { color: var(--accent1); font-style: normal; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#dfa-min">DFA Min</a>
+  <a href="#cfg">CFG Basics</a>
+  <a href="#cfg-simplify">CFG Simplification</a>
+  <a href="#unit-prod">Unit Productions</a>
+  <a href="#cnf-pumping">CNF + Pumping</a>
+  <a href="#closure">CFL Closure</a>
+  <a href="#decision">Decision Problems</a>
+  <a href="#pda">PDA</a>
+  <a href="#templates">Proof Templates</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">IIT Mandi · CS 304</div>
+  <h1>Formal Languages &amp; <em>Automata Theory</em></h1>
+  <p>Complete study notes from Prof. Prateek Vishnoi's lectures — March to April 2026. Every definition, theorem, algorithm, and proof template from your slides.</p>
+
+  <div class="toc-grid">
+    <a href="#dfa-min" class="toc-item"><span class="toc-num">L1</span> DFA Minimization</a>
+    <a href="#cfg" class="toc-item"><span class="toc-num">L2</span> Context Free Grammar</a>
+    <a href="#cfg-simplify" class="toc-item"><span class="toc-num">L3</span> CFG Simplification</a>
+    <a href="#unit-prod" class="toc-item"><span class="toc-num">L4</span> Unit Productions</a>
+    <a href="#cnf-pumping" class="toc-item"><span class="toc-num">L5</span> CNF + Pumping Lemma</a>
+    <a href="#closure" class="toc-item"><span class="toc-num">L6</span> CFL Closure Properties</a>
+    <a href="#decision" class="toc-item"><span class="toc-num">L7</span> Decision Problems</a>
+    <a href="#pda" class="toc-item"><span class="toc-num">L8</span> Push Down Automata</a>
+    <a href="#templates" class="toc-item"><span class="toc-num">★</span> Proof Templates</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 1: DFA MINIMIZATION -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="dfa-min">
+  <div class="section-header">
+    <span class="section-num">L1</span>
+    <h2>Minimization of DFA</h2>
+    <span class="date-badge">Mar 10, 2026</span>
+  </div>
+
+  <div class="def">
+    <div class="def-label">Goal</div>
+    Given a DFA <code>M = (Q, Σ, δ, q₀, F)</code>, find an equivalent DFA with the <strong>minimum number of states</strong>.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Distinguishable States — Definition</div>
+    <p>States <code>(qᵢ, qⱼ)</code> are <strong>distinguishable</strong> if the equivalence classes in <em>R_M</em> corresponding to <code>qᵢ</code> and <code>qⱼ</code> fall in <strong>different</strong> equivalence classes of <em>R_L</em>.</p>
+    <div class="math">
+      Equivalently: (qᵢ, qⱼ) are distinguishable iff
+      ∃ z ∈ Σ* such that exactly one of δ̂(qᵢ, z) and δ̂(qⱼ, z) ∈ F
+    </div>
+    <p>If no such <em>z</em> exists → states are <strong>indistinguishable</strong> → can be merged.</p>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">Algorithm: Find All Distinguishable Pairs</div>
+    <p><strong>Output:</strong> Set <em>S</em> of all pairs of distinguishable states.</p>
+    <ul class="steps">
+      <li><strong>Initialization:</strong> <code>S = {(p,q) | exactly one of p,q is in F}</code><br>
+        <span style="color:var(--muted); font-size:13px;">These are trivially distinguishable by ε.</span></li>
+      <li><strong>Iteration:</strong> For each pair <code>(rᵢ, rⱼ) ∉ S</code>:<br>
+        Add <code>(rᵢ, rⱼ)</code> to <em>S</em> if for some <code>a ∈ Σ</code>, the pair <code>(δ(rᵢ,a), δ(rⱼ,a)) ∈ S</code></li>
+      <li><strong>Termination:</strong> Stop when no new pair is added in an iteration.</li>
+    </ul>
+    <div class="tip" style="margin-top:.75rem">
+      <div class="tip-label">Complexity</div>
+      If the DFA has <em>n</em> states, the algorithm runs in <strong>O(n²)</strong> iterations in the worst case (from CS212).
+    </div>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Key Theorem: Myhill–Nerode + Minimality</div>
+    <div class="theorem">
+      <div class="def-label">Theorem</div>
+      The minimum number of states in any DFA recognizing <em>L</em> equals the <strong>index of R_L</strong> (number of equivalence classes of R_L).
+    </div>
+    <div class="proof">
+      <div class="proof-label">Consequence for Exams</div>
+      If M is a DFA for L with |Q| = |R_L|, then <strong>no smaller DFA exists</strong>. Any M' with L(M') = L must have |Q'| ≥ |R_L| = |Q|.
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="def">
+      <div class="def-label">R_L (Myhill-Nerode)</div>
+      x R_L y iff ∀z ∈ Σ*: xz ∈ L ↔ yz ∈ L.<br>
+      The <strong>index</strong> = number of equivalence classes.
+    </div>
+    <div class="def">
+      <div class="def-label">R_M (DFA-induced)</div>
+      x R_M y iff δ̂(q₀, x) = δ̂(q₀, y).<br>
+      Generates exactly |reachable states| classes.
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Exam Pattern</div>
+    Q2 from your paper asked: "Prove no DFA M' with |Q'| &lt; |Q| can recognize L." Template: Myhill-Nerode theorem → minimum states = |R_L| → since |R_L| = |Q|, nothing smaller possible.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 2: CFG -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="cfg">
+  <div class="section-header">
+    <span class="section-num">L2</span>
+    <h2>Context Free Grammar</h2>
+    <span class="date-badge">Mar 13, 2026</span>
+  </div>
+
+  <p>Why CFG? Because regular languages can't describe <code>L = {0ⁿ1ⁿ | n ≥ 1}</code> — we need a more expressive model.</p>
+
+  <div class="def">
+    <div class="def-label">Formal Definition</div>
+    A grammar <code>G = (V, Σ, P, S)</code> where:
+    <ul style="margin-top:.5rem">
+      <li><strong>V</strong> — set of non-terminals (capital letters)</li>
+      <li><strong>Σ</strong> — set of input symbols / terminals (lowercase)</li>
+      <li><strong>P</strong> — set of production rules</li>
+      <li><strong>S</strong> — start symbol (S ∈ V)</li>
+    </ul>
+  </div>
+
+  <div class="def">
+    <div class="def-label">Context Free Grammar — Key Constraint</div>
+    A grammar G = (V, Σ, P, S) is a <strong>CFG</strong> if each production in P is of the form:
+    <div class="math">X → α, where X ∈ V and α ∈ (V ∪ Σ)*</div>
+    i.e., left-hand side is always a <em>single non-terminal</em>.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Examples from Notes</div>
+    <table>
+      <tr><th>Language</th><th>Grammar Productions</th></tr>
+      <tr>
+        <td><code>L = {0ⁿ1ⁿ | n ≥ 1}</code></td>
+        <td><code>S → 0S1 | 01</code></td>
+      </tr>
+      <tr>
+        <td>Palindromes over {0,1}</td>
+        <td><code>S → 0S0 | 1S1 | 0 | 1 | ε</code></td>
+      </tr>
+    </table>
+
+    <div class="proof" style="margin-top:.75rem">
+      <div class="proof-label">Derivation Example: 000111 from first grammar</div>
+      <code>S ⟹ 0S1 ⟹ 00S11 ⟹ 000111</code> (using S→01 last)
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">Parse Trees</div>
+    <p>A <strong>parse tree</strong> shows <em>how</em> a string is derived from the grammar. The yield of the tree = the derived string.</p>
+    <p><strong>Ambiguous grammar:</strong> A grammar where some string has <em>two or more</em> distinct parse trees (leftmost derivations). This matters for Q6(c)-type questions.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="def">
+      <div class="def-label">Leftmost Derivation</div>
+      Always expand the <strong>leftmost</strong> non-terminal first.
+    </div>
+    <div class="def">
+      <div class="def-label">Rightmost Derivation</div>
+      Always expand the <strong>rightmost</strong> non-terminal first.
+    </div>
+  </div>
+
+  <div class="def">
+    <div class="def-label">Context Free Language (CFL)</div>
+    A language L is a CFL if there exists a CFG G such that L(G) = L.
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Important Hierarchy</div>
+    Regular Languages ⊂ CFLs ⊂ All Languages (strict containment both ways)
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 3: CFG SIMPLIFICATION -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="cfg-simplify">
+  <div class="section-header">
+    <span class="section-num">L3</span>
+    <h2>Simplification of CFG</h2>
+    <span class="date-badge">Mar 19, 2026</span>
+  </div>
+
+  <p>Goal: Remove unnecessary symbols/productions from a CFG without changing the language.</p>
+
+  <div class="card">
+    <div class="card-title">Useless Symbols — Two Types</div>
+
+    <div class="def">
+      <div class="def-label">Non-Generating Symbol</div>
+      A non-terminal A is <strong>non-generating</strong> if there is no terminal string w such that <code>A ⟹* w</code>. It can never produce actual output.
+    </div>
+
+    <div class="def">
+      <div class="def-label">Unreachable Symbol</div>
+      A symbol (terminal or non-terminal) is <strong>unreachable</strong> if there is no derivation from the start symbol S that ever produces it.
+    </div>
+
+    <div class="tip">
+      <div class="tip-label">Order Matters!</div>
+      Always remove <strong>non-generating symbols first</strong>, then remove <strong>unreachable symbols</strong>. Reversing the order may leave non-generating symbols behind.
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">Example from Notes</div>
+    <div class="math">
+      Grammar: S → aA | bB, A → aA | a, B → C, cC → c, D → E
+    </div>
+    <p><strong>Unreachable non-terminals:</strong> C, D, E</p>
+    <p><strong>Unreachable terminals:</strong> c (only reachable via unreachable non-terminals)</p>
+    <p><strong>Non-generating:</strong> B (B → C, but C is non-generating since C only reaches non-generating symbols)</p>
+    <p>After simplification: <code>S → aA, A → aA | a</code></p>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Epsilon Productions</div>
+    <div class="def">
+      <div class="def-label">Nullable Non-terminal</div>
+      A non-terminal A is <strong>nullable</strong> if <code>A ⟹* ε</code>.
+    </div>
+    <p><strong>Removal algorithm:</strong></p>
+    <ul class="steps">
+      <li>Find all nullable non-terminals (start with direct <code>A → ε</code> rules, then propagate)</li>
+      <li>For each production with nullable symbols, add all combinations with those symbols present or absent</li>
+      <li>Remove all <code>A → ε</code> productions (except <code>S → ε</code> if ε ∈ L)</li>
+    </ul>
+
+    <div class="warn" style="margin-top:.75rem">
+      <div class="warn-label">Important Note from Notes</div>
+      "Can we remove epsilon productions for all grammar G?" — Yes, but if ε ∈ L(G), then we must keep <code>S → ε</code> and ensure S doesn't appear on the right side of any production.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 4: UNIT PRODUCTIONS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="unit-prod">
+  <div class="section-header">
+    <span class="section-num">L4</span>
+    <h2>Removal of Unit Productions</h2>
+    <span class="date-badge">Mar 23, 2026</span>
+  </div>
+
+  <div class="def">
+    <div class="def-label">Unit Production</div>
+    For a CFG G = (V, Σ, P, S), a production of the form <code>A → B</code> where A, B ∈ V (both non-terminals) is called a <strong>unit production</strong>.
+  </div>
+
+  <p><strong>Goal:</strong> Given CFG G, construct G' such that L(G) = L(G') and G' contains no unit productions.</p>
+
+  <div class="card orange">
+    <div class="card-title">Step 1: Find Unit Pairs</div>
+    <p>Find all pairs (A, B) such that <code>A ⟹* B</code> using only unit productions.</p>
+    <ul class="steps">
+      <li><strong>Initialization:</strong> <code>U = {(A, B) | A → B ∈ P}</code></li>
+      <li><strong>Iteration:</strong> For each pair (A, B) in U: add <code>(A, C)</code> to U for all <code>B → C</code> in P</li>
+      <li><strong>Stop</strong> when no new pairs are added</li>
+    </ul>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Step 2: Graph Formulation (Prof's approach)</div>
+    <p>Since Prof. Vishnoi loves CS212-style thinking:</p>
+    <div class="def">
+      <div class="def-label">Graph Construction</div>
+      <ul>
+        <li>Vertices = non-terminals of G</li>
+        <li>Edge (A → B) exists if <code>A → B</code> is in P (unit production)</li>
+        <li>Unit pair (A, B) exists iff B is <strong>reachable from A</strong> in this graph (BFS/DFS)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Step 3: Construct New Grammar G'</div>
+    <ul class="steps">
+      <li>Keep all non-unit productions from P as-is</li>
+      <li>For every unit pair (A, B): if B → α is a non-unit production in P, add <code>A → α</code> to P'</li>
+      <li>Remove all unit productions from P'</li>
+    </ul>
+    <div class="proof">
+      <div class="proof-label">Result</div>
+      G' has no unit productions and L(G') = L(G). The language is preserved because every derivation using unit productions can be "short-circuited" directly.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 5: CNF + PUMPING LEMMA CFG -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="cnf-pumping">
+  <div class="section-header">
+    <span class="section-num">L5</span>
+    <h2>CNF &amp; Pumping Lemma for CFG</h2>
+    <span class="date-badge">Mar 27, 2026</span>
+  </div>
+
+  <div class="def">
+    <div class="def-label">Chomsky Normal Form (CNF)</div>
+    A CFG G is in <strong>CNF</strong> if every production is of one of these forms:
+    <div class="math">
+      A → BC  (two non-terminals)
+      A → a   (single terminal)
+      S → ε   (only if ε ∈ L)
+    </div>
+    and G has no useless symbols.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Useful Fact — Key Claim (comes directly in proof)</div>
+    <div class="theorem">
+      <div class="def-label">Claim</div>
+      Let G be a CNF grammar. If no path in the derivation tree of a terminal string w has length greater than m, then <code>|w| ≤ 2^(m-1)</code>.
+    </div>
+    <div class="proof">
+      <div class="proof-label">Proof by Induction</div>
+      <p><strong>Base case:</strong> m = 1. Start symbol generates a single terminal. |w| = 1 = 2⁰ ✓</p>
+      <p><strong>IH:</strong> Assume for trees with max path ≤ m: |w| ≤ 2^(m-1).</p>
+      <p><strong>IS:</strong> For max path ≤ m+1: root has two children (CNF). Each subtree has max path ≤ m. By IH, each yields ≤ 2^(m-1) symbols. So |w| ≤ 2^(m-1) + 2^(m-1) = 2^m ✓</p>
+    </div>
+    <div class="theorem" style="margin-top:.75rem">
+      <div class="def-label">Corollary</div>
+      If |w| > 2^(m-1), then some path in the derivation tree has length ≥ m. This means some <strong>non-terminal repeats</strong> on that path → the key insight for pumping!
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">Pumping Lemma for CFL</div>
+    <div class="theorem">
+      <div class="def-label">Statement</div>
+      Let L be a context free language. Then there exists a constant k (depending only on L) such that for all strings s ∈ L with |s| ≥ k, there exist strings u, v, w, x, y such that:
+      <div class="math">
+        1.  s = uvwxy
+        2.  |vx| > 0   (v and x are not both empty)
+        3.  |vwx| ≤ k
+        4.  For all i ≥ 0: uv^i wx^i y ∈ L
+      </div>
+    </div>
+    <div class="proof">
+      <div class="proof-label">Proof Sketch (from notes)</div>
+      <p>Convert G to CNF. Set k = 2^(|V|) where |V| = number of non-terminals.</p>
+      <p>If |s| ≥ k, the derivation tree has a path of length ≥ |V|+1. By pigeonhole, some non-terminal A repeats on this path.</p>
+      <p>The repeated A gives two subtrees: outer subtree generates <em>vAx</em> (where v, x can be pumped), inner subtree generates <em>w</em>. Setting u, y appropriately gives the decomposition.</p>
+    </div>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Using Pumping Lemma to Prove Non-CFL</div>
+    <div class="tip">
+      <div class="tip-label">Template</div>
+      Assume L is CFL with pumping constant k. Choose s = _______ ∈ L, |s| ≥ k. For any split s = uvwxy satisfying |vx| > 0 and |vwx| ≤ k, show that pumping (some uv^i wx^i y) gives a string ∉ L.
+    </div>
+    <p><strong>Classic example from notes:</strong> <code>L = {ww | w ∈ {0,1}*}</code> is not CFL.</p>
+    <p><strong>Classic example:</strong> <code>L = {aⁿbⁿcⁿ | n ≥ 0}</code> is not CFL.</p>
+
+    <div class="warn">
+      <div class="warn-label">Key Difference from Regular Pumping Lemma</div>
+      In CFG pumping lemma you split into 5 parts (uvwxy), not 3. Both v and x get pumped simultaneously. The middle part w stays fixed.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 6: CLOSURE PROPERTIES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="closure">
+  <div class="section-header">
+    <span class="section-num">L6</span>
+    <h2>Closure Properties of CFLs</h2>
+    <span class="date-badge">Apr 2, 2026</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">String Homomorphism</div>
+    <div class="def">
+      <div class="def-label">Definition</div>
+      A homomorphism <code>h: Σ → Δ*</code> is a function mapping each symbol in Σ to a string in Δ*.
+    </div>
+    <p><strong>Extension:</strong> For w = w₁w₂...wₙ ∈ Σ*, define <code>h*(w) = h(w₁)h(w₂)...h(wₙ)</code></p>
+    <p><strong>Example from notes:</strong> Σ = {0,1}, Δ = {a,b,c}. h(0) = abc, h(1) = bb. Then h*(010) = abc·bb·abc = abcbbabc.</p>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">CFL Closure Properties</div>
+    <table>
+      <tr><th>Operation</th><th>CFLs Closed?</th><th>Key Idea</th></tr>
+      <tr><td><strong>Union</strong></td><td style="color:var(--accent3)">✓ YES</td><td>New start: S → S₁ | S₂</td></tr>
+      <tr><td><strong>Concatenation</strong></td><td style="color:var(--accent3)">✓ YES</td><td>New start: S → S₁S₂</td></tr>
+      <tr><td><strong>Kleene Star</strong></td><td style="color:var(--accent3)">✓ YES</td><td>New start: S → SS₁ | ε</td></tr>
+      <tr><td><strong>Homomorphism</strong></td><td style="color:var(--accent3)">✓ YES</td><td>Replace each terminal a with h(a) in productions</td></tr>
+      <tr><td><strong>Intersection with Regular</strong></td><td style="color:var(--accent3)">✓ YES</td><td>Construct PDA × DFA product</td></tr>
+      <tr><td><strong>Intersection (two CFLs)</strong></td><td style="color:var(--accent4)">✗ NO</td><td>{aⁿbⁿcⁿ} = {aⁿbⁿ} ∩ {bⁿcⁿ} counterexample</td></tr>
+      <tr><td><strong>Complement</strong></td><td style="color:var(--accent4)">✗ NO</td><td>De Morgan: if closed under complement + union, closed under intersection</td></tr>
+      <tr><td><strong>Set Difference</strong></td><td style="color:var(--accent4)">✗ NO</td><td>Related to complement closure failure</td></tr>
+    </table>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Proofs for Closed Operations</div>
+    <div class="proof">
+      <div class="proof-label">Union Proof (by construction)</div>
+      Let G₁ = (V₁, Σ, P₁, S₁) and G₂ = (V₂, Σ, P₂, S₂) be CFGs for L₁ and L₂.
+      Construct G = (V₁ ∪ V₂ ∪ {S}, Σ, P₁ ∪ P₂ ∪ {S→S₁, S→S₂}, S).
+      Then L(G) = L₁ ∪ L₂.
+    </div>
+    <div class="proof" style="margin-top:.75rem">
+      <div class="proof-label">Concatenation Proof</div>
+      G = (V₁ ∪ V₂ ∪ {S}, Σ, P₁ ∪ P₂ ∪ {S→S₁S₂}, S). Then L(G) = L₁L₂.
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">Exam Pattern (Q7 from your paper)</div>
+    "Regular languages are closed under finite intersection" — TRUE (prove by product construction). "CFLs closed under countably infinite union" — FALSE (counterexample: ∪{aⁿbⁿcⁿ} gives non-CFL, but each singleton is CFL). Same idea applies here.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 7: DECISION PROBLEMS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="decision">
+  <div class="section-header">
+    <span class="section-num">L7</span>
+    <h2>Decision Problems of CFLs</h2>
+    <span class="date-badge">Apr 7, 2026</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Non-CFL Example from Notes</div>
+    <p>Prof. starts with: <code>L = {ww | w ∈ {0,1}*}</code></p>
+    <div class="def">
+      <div class="def-label">Claim: L is NOT CFL</div>
+      Proven by pumping lemma for CFG. Any split s = uvwxy of a long enough string from L will fail the pumping condition.
+    </div>
+    <div class="theorem">
+      <div class="def-label">But complement L̄ is CFL — decomposition argument</div>
+      L̄ = {strings that are not of form ww} = L₁ ∪ L₂ where:
+      <ul style="margin-top:.5rem">
+        <li>L₁ = {x | |x| is odd} — regular (and hence CFL)</li>
+        <li>L₂ = {xy | |x|=|y|, x ≠ y} — this is CFL (can be shown by CFG)</li>
+      </ul>
+      Since union of CFLs is CFL, L̄ is CFL.
+    </div>
+    <div class="warn">
+      <div class="warn-label">Deep Insight</div>
+      This shows CFLs are NOT closed under complement — L̄ is CFL but L is not!
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">Decidable Problems for CFLs</div>
+    <table>
+      <tr><th>Problem</th><th>Decidable?</th><th>Algorithm</th></tr>
+      <tr><td>Is w ∈ L(G)?</td><td style="color:var(--accent3)">✓ YES</td><td>CYK algorithm (convert to CNF)</td></tr>
+      <tr><td>Is L(G) = ∅?</td><td style="color:var(--accent3)">✓ YES</td><td>Check if S is generating</td></tr>
+      <tr><td>Is L(G) finite?</td><td style="color:var(--accent3)">✓ YES</td><td>Check for cycles in generating non-terminals</td></tr>
+      <tr><td>Is L(G₁) = L(G₂)?</td><td style="color:var(--accent4)">✗ NO</td><td>Undecidable in general</td></tr>
+      <tr><td>Is L(G) regular?</td><td style="color:var(--accent4)">✗ NO</td><td>Undecidable in general</td></tr>
+      <tr><td>Is L(G₁) ∩ L(G₂) = ∅?</td><td style="color:var(--accent4)">✗ NO</td><td>Undecidable</td></tr>
+    </table>
+  </div>
+
+  <div class="card green">
+    <div class="card-title">Emptiness Check — For Exam</div>
+    <div class="proof">
+      <div class="proof-label">Algorithm</div>
+      <p>For checking if L(G) = ∅: check if the start symbol S is <strong>generating</strong>. Use the same generating symbol algorithm from CFG simplification.</p>
+      <p>If S is non-generating → L(G) = ∅. If S is generating → L(G) ≠ ∅.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- LECTURE 8: PDA -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="pda">
+  <div class="section-header">
+    <span class="section-num">L8</span>
+    <h2>Push Down Automata (PDA)</h2>
+    <span class="date-badge">Apr 9, 2026</span>
+  </div>
+
+  <p>Motivation: We need a <em>computational model</em> for CFLs just as DFA/NFA was for regular languages.</p>
+
+  <div class="def">
+    <div class="def-label">Formal Definition</div>
+    A PDA is a 7-tuple: <code>M = (Q, Σ, Γ, δ, q₀, Z₀, F)</code> where:
+    <ul style="margin-top:.5rem">
+      <li><strong>Q</strong> — finite set of states</li>
+      <li><strong>Σ</strong> — input alphabet</li>
+      <li><strong>Γ</strong> — stack alphabet</li>
+      <li><strong>δ</strong> — transition function: Q × (Σ ∪ {ε}) × Γ → P(Q × Γ*)</li>
+      <li><strong>q₀</strong> — initial state</li>
+      <li><strong>Z₀</strong> — initial stack symbol (bottom-of-stack marker)</li>
+      <li><strong>F</strong> — set of accepting states</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">How a PDA Works</div>
+    <ul>
+      <li>Reads input tape <strong>left to right, once only</strong></li>
+      <li>Has an <strong>infinite stack</strong> — can push/pop as needed</li>
+      <li>Initially stack contains only <strong>Z₀</strong> (bottom-of-stack marker)</li>
+      <li>At each step: reads input symbol (or ε), reads top of stack, transitions to new state, replaces top of stack with new string</li>
+    </ul>
+  </div>
+
+  <div class="two-col">
+    <div class="def">
+      <div class="def-label">Acceptance by Final State</div>
+      A string w is accepted if after reading all of w, the PDA is in some state q ∈ F (regardless of stack content).
+    </div>
+    <div class="def">
+      <div class="def-label">Acceptance by Empty Stack</div>
+      A string w is accepted if after reading all of w, the stack is empty (regardless of current state).
+    </div>
+  </div>
+
+  <div class="theorem">
+    <div class="def-label">Fundamental Equivalence Theorem</div>
+    The class of languages accepted by PDAs is <strong>exactly the same</strong> as the class of languages generated by CFGs.
+    <div class="math">
+      L(PDA) = L(CFG) = Context Free Languages
+    </div>
+    PDAs are the accepting device for CFLs; CFGs are the generating device. (Analogous to DFA ↔ Regular Expressions for regular languages.)
+  </div>
+
+  <div class="card orange">
+    <div class="card-title">PDA Example: {0ⁿ1ⁿ | n ≥ 0}</div>
+    <p><strong>Intuition:</strong> Push 0s onto stack. When you see 1s, pop one 0 for each 1. Accept if stack is empty at end.</p>
+    <div class="proof">
+      <div class="proof-label">Transitions</div>
+      <ul>
+        <li>δ(q₀, 0, Z₀) = {(q₀, 0Z₀)} — push 0</li>
+        <li>δ(q₀, 0, 0) = {(q₀, 00)} — push more 0s</li>
+        <li>δ(q₀, 1, 0) = {(q₁, ε)} — pop 0 on seeing 1</li>
+        <li>δ(q₁, 1, 0) = {(q₁, ε)} — keep popping</li>
+        <li>δ(q₁, ε, Z₀) = {(q₂, Z₀)} — accept (q₂ ∈ F)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warn">
+    <div class="warn-label">PDA vs DPDA</div>
+    PDAs are <strong>non-deterministic</strong> by default. Deterministic PDAs (DPDAs) are strictly less powerful than NPDAs. This is unlike DFA vs NFA (which were equivalent). Example: {wwᴿ} is accepted by NPDA but not DPDA.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PROOF TEMPLATES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="section" id="templates">
+  <div class="section-header">
+    <span class="section-num">★</span>
+    <h2>Proof Templates for Exams</h2>
+    <span class="date-badge">Exam Ready</span>
+  </div>
+
+  <p style="color:var(--muted); margin-bottom:1.5rem">These are the exact skeletons to fill in. The structure is always fixed — only the blanks change.</p>
+
+  <!-- Template 1 -->
+  <div class="card">
+    <div class="card-title">Template 1 — Pumping Lemma (Non-Regular)</div>
+    <div class="template">
+<span class="comment">// Step 1: Assume</span>
+Assume L is regular with pumping length p.
+
+<span class="comment">// Step 2: Choose string cleverly</span>
+Consider s = <span class="blank">______</span> ∈ L, where |s| = <span class="blank">______</span> ≥ p.
+
+<span class="comment">// Step 3: Apply PL</span>
+By pumping lemma, s = xyz where |xy| ≤ p, |y| ≥ 1.
+
+<span class="comment">// Step 4: Characterize y</span>
+Since |xy| ≤ p, y must consist entirely of <span class="blank">______</span>.
+So y = <span class="blank">______</span> for some k ≥ 1.
+
+<span class="comment">// Step 5: Pump and get contradiction</span>
+Consider xy^<span class="blank">i</span>z = <span class="blank">______</span>.
+This string is not in L because <span class="blank">______</span>.
+
+This contradicts the pumping lemma. ∴ L is not regular. ∎
+    </div>
+  </div>
+
+  <!-- Template 2 -->
+  <div class="card orange">
+    <div class="card-title">Template 2 — Pumping Lemma (Non-CFL)</div>
+    <div class="template">
+<span class="comment">// Step 1: Assume</span>
+Assume L is a CFL with pumping constant k.
+
+<span class="comment">// Step 2: Choose string</span>
+Consider s = <span class="blank">______</span> ∈ L, where |s| ≥ k.
+
+<span class="comment">// Step 3: All splits</span>
+For ANY decomposition s = uvwxy with |vx| > 0, |vwx| ≤ k:
+
+<span class="comment">// Step 4: Analyze cases</span>
+Since |vwx| ≤ k, the substring vwx can span at most <span class="blank">______</span> regions.
+So v and x can contain only <span class="blank">______</span>.
+
+<span class="comment">// Step 5: Pump and contradict</span>
+Pumping i = <span class="blank">0 or 2</span> gives uv^i wx^i y = <span class="blank">______</span>.
+This fails condition <span class="blank">______</span> and so ∉ L.
+
+∴ L is not a CFL. ∎
+    </div>
+  </div>
+
+  <!-- Template 3 -->
+  <div class="card green">
+    <div class="card-title">Template 3 — Myhill-Nerode (Non-Regular)</div>
+    <div class="template">
+<span class="comment">// Show R_L has infinitely many classes</span>
+Define strings xₙ = <span class="blank">______</span> for each n ≥ 0.
+
+<span class="comment">// Show pairwise distinguishability</span>
+Claim: For any n ≠ m, xₙ and xₘ are R_L-distinguishable.
+
+<span class="comment">// Find the distinguishing suffix</span>
+Take z = <span class="blank">______</span>:
+  xₙ · z = <span class="blank">______</span> ∈ L  ✓
+  xₘ · z = <span class="blank">______</span> ∉ L  ✗
+
+<span class="comment">// Conclude</span>
+So {x₀, x₁, x₂, ...} are infinitely many pairwise R_L-distinguishable strings.
+∴ R_L has infinite index.
+By Myhill-Nerode theorem, L is not regular. ∎
+    </div>
+  </div>
+
+  <!-- Template 4 -->
+  <div class="card pink">
+    <div class="card-title">Template 4 — Closure Property (Regularity)</div>
+    <div class="template">
+<span class="comment">// State what you know</span>
+L₁ is regular (given / proven).
+L₂ is regular (given / proven).
+
+<span class="comment">// Apply closure</span>
+Regular languages are closed under <span class="blank">[complement / intersection / union / concatenation]</span>.
+
+<span class="comment">// Conclude</span>
+Therefore <span class="blank">L₁ ★ L₂</span> is regular. ∎
+
+<span class="comment">// Common combo: set difference</span>
+L₁ - L₂ = L₁ ∩ L̄₂
+L̄₂ is regular (closure under complement).
+L₁ ∩ L̄₂ is regular (closure under intersection). ∎
+    </div>
+  </div>
+
+  <!-- Template 5 -->
+  <div class="card">
+    <div class="card-title">Template 5 — DFA Minimality (from Q2 of your paper)</div>
+    <div class="template">
+<span class="comment">// Given: DFA M with |Q| states, L(M) = L, |R_L| = |R_M| = |Q|</span>
+<span class="comment">// Prove: No DFA M' with |Q'| < |Q| recognizes L</span>
+
+By the Myhill-Nerode theorem:
+  The minimum # states in any DFA for L = index of R_L = |R_L|.
+
+We are given |R_L| = |Q|.
+
+Therefore any DFA M' with L(M') = L must have |Q'| ≥ |R_L| = |Q|.
+
+So |Q'| < |Q| is impossible. ∎
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card orange">
+    <div class="card-title">Quick Counterexample Bank</div>
+    <table>
+      <tr><th>False Claim</th><th>Counterexample</th></tr>
+      <tr><td>Subset of non-regular is non-regular</td><td>∅ ⊆ {aⁿbⁿ}</td></tr>
+      <tr><td>Infinite union of regulars is regular</td><td>⋃ₙ {aⁿbⁿ} = {aⁿbⁿ}</td></tr>
+      <tr><td>Complement works for NFA</td><td>NFA with overlapping accept/reject paths</td></tr>
+      <tr><td>Regular iff finite</td><td>a* is infinite and regular</td></tr>
+      <tr><td>CFLs closed under intersection</td><td>{aⁿbⁿ} ∩ {bⁿcⁿ} = {aⁿbⁿcⁿ} is not CFL</td></tr>
+      <tr><td>CFLs closed under complement</td><td>L={ww} not CFL, but L̄ is CFL</td></tr>
+      <tr><td>Every NFA has accepting state</td><td>NFA with F=∅ accepts only ∅</td></tr>
+      <tr><td>{aⁿbⁿ | n ≤ 1000} is non-regular</td><td>It's FINITE → always regular</td></tr>
+    </table>
+  </div>
+
+  <div class="tip">
+    <div class="tip-label">The Two Sentences That Win Most True/False Questions</div>
+    <ul>
+      <li><strong>"Every finite language is regular."</strong> — Memorize this. Destroys many false "non-regular" claims.</li>
+      <li><strong>"Regular languages are NOT closed under countably infinite union."</strong> — The counterexample is always ∪{something non-regular but each piece is regular/CFL}.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<div style="text-align:center; padding: 3rem 2rem; color: var(--muted); font-size:12px; border-top: 1px solid var(--border); margin-top: 2rem;">
+  CS 304 · Formal Languages &amp; Automata Theory · IIT Mandi · Prof. Prateek Vishnoi · 2026
+</div>
+
+</body>
+</html>
